@@ -1518,7 +1518,7 @@ function extraNPCs(){const W=(sp,x,z,rad,o={})=>addWanderer(sp,x,z,rad,1.2,o);
   W('sheep',214,12,0,{rot:-Math.PI/2,exact:1,prop:g=>{bpart(g,rbox(.05,1.5,.05,.02,1),vm('#8a5a3c'),-.6,.75,.2);const cv=bpart(g,rbox(.9,.7,.05,.02,1),vm('#ffffff'),-.6,1.35,.15);cv.rotation.x=-.2;bpart(g,rbox(.7,.5,.06,.02,1),vm('#ffb3c7'),-.6,1.37,.19).rotation.x=-.2;}});
   W('panda',-58,25,0,{rot:Math.PI,exact:1,shirt:'#ffd166'});W('dog',-250,72,0,{rot:Math.PI,exact:1,shirt:'#7fb2f0',kind:'목장 주인'});W('penguin',92,124,0,{rot:Math.PI,exact:1,shirt:'#5ec2e8'});
   W('fox',60,96,6,{scale:.78});W('cat',64,100,6,{scale:.78});W('bear',-20,96,8);W('rabbit',-100,98,8);W('dog',0,-60,10);W('sheep',40,-20,10);W('panda',-60,-60,10);W('fox',100,60,10);W('cat',-185,12,10);W('rabbit',290,-5,10);W('bear',228,-198,6);W('penguin',-260,70,8);
-  if(GLB.v_cat_farmer){W(GLB.v_cat_farmer,-244,76,9,{villager:'v_cat_farmer',kind:'농부 고양이',nick:'보리'});W(GLB.v_cat_farmer,-249,72,0,{villager:'v_cat_farmer',kind:'농부 고양이',rot:Math.PI*.15});}
+  if(GLB.v_cat_farmer){W(GLB.v_cat_farmer,-240,84,7,{villager:'v_cat_farmer',kind:'농부 고양이',nick:'보리'});W(GLB.v_cat_farmer,-247,87,0,{villager:'v_cat_farmer',kind:'농부 고양이',rot:Math.PI*.15});}
   if(GLB.v_dog_mail){W(GLB.v_dog_mail,-6,-30,34,{villager:'v_dog_mail',kind:'우편배달부 강아지',nick:'콩이'});W(GLB.v_dog_mail,40,40,26,{villager:'v_dog_mail',kind:'우편배달부 강아지'});}
   [[-31.2,-28.8,Math.PI/4+Math.PI],[-7.2,-11.2,-3*Math.PI/4+Math.PI]].forEach(([x,z,r],i)=>W(i?'bear':'cat',x,z,0,{rot:r,pose:'sit',exact:1,y:.42}));}
 function buildWorld3(){const sub=(name,value,r,x,y,z,extra={})=>RSUB.push([name,value,r,x,y,z,extra]);
@@ -1670,10 +1670,10 @@ function cutTris(root,fn){root.updateMatrixWorld(true);const b0=new THREE.Box3()
 const VCUT={v_cat_farmer:(yn,x,z)=>(yn>.86&&z<-.02)||(yn>.77&&z<-.135)||(yn>.83&&Math.abs(x)<.115)};
 function meshVillager(gl,h,key){if(key&&VCUT[key]&&!gl.userData.cut){cutTris(gl.scene,VCUT[key]);gl.userData.cut=1;}const w=norm(worldClone(gl.scene),{h});w.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=false;if(c.material){c.material.roughness=Math.max(.55,c.material.roughness||1);c.material.metalness=0;}}});
   const pivot=new THREE.Group();pivot.add(w);const root=new THREE.Group();root.add(pivot);
-  root.userData={mixer:{timeScale:1},proc:{st:'idle',ph:rnd()*9,t:0,anim(u){const ph=u.ph;
-    if(u.st==='walk'||u.st==='run'){const b=Math.abs(Math.sin(ph));pivot.position.y=b*.075*h;pivot.rotation.z=Math.sin(ph)*.085;pivot.rotation.x=.05;pivot.scale.set(1+(1-b)*.025,1-(1-b)*.035,1+(1-b)*.025);}
-    else if(u.st==='talk'){pivot.position.y=Math.abs(Math.sin(ph*2.2))*.035*h;pivot.rotation.z=Math.sin(ph*1.1)*.05;pivot.rotation.x=0;pivot.scale.set(1,1,1);}
-    else{const br=Math.sin(ph*1.3);pivot.position.y=0;pivot.rotation.z=Math.sin(ph*.5)*.02;pivot.rotation.x=0;pivot.scale.set(1-br*.008,1+br*.016,1-br*.008);}}}};
+  root.userData={mixer:{timeScale:1},proc:{st:'idle',ph:rnd()*9,t:0,anim(u){const ph=u.ph;pivot.scale.set(1,1,1);
+    if(u.st==='walk'||u.st==='run'){const st=ph*.62;pivot.position.y=Math.abs(Math.sin(st))*.022*h;pivot.rotation.z=Math.sin(st)*.045;pivot.rotation.y=Math.sin(st)*.035;pivot.rotation.x=.02;}
+    else if(u.st==='talk'){pivot.position.y=0;pivot.rotation.z=Math.sin(ph*.9)*.02;pivot.rotation.y=0;pivot.rotation.x=Math.max(0,Math.sin(ph*1.6))*.035;}
+    else{pivot.position.y=0;pivot.rotation.z=Math.sin(ph*.35)*.012;pivot.rotation.y=0;pivot.rotation.x=0;}}}};
   PROCS.push(root);return root;}
 function addWanderer(gl,x,z,rad,h=1.2,o={}){if(!gl)return;let m;if(typeof gl==='string'){m=folk(gl,o.shirt);}else if(o.villager){m=meshVillager(gl,h,o.villager);}else{if(!THREE.SkeletonUtils)return;const kk=gl.animations.some(a=>a.name==='Walking_A');m=animChar(gl,{h,clips:kk?{idle:/^Idle$/,walk:/^Walking_A$/}:{walk:/walk/i,idle:/idle$/i},start:'idle'});}
   let sx=x,sz=z;if(!o.exact)for(let k=0;k<40&&!freeSpot(sx,sz,.9);k++){const a=k*2.4,d=1.5+k*.6;sx=x+Math.cos(a)*d;sz=z+Math.sin(a)*d;}const g=new THREE.Group();g.add(m);if(o.scale)m.scale.setScalar(o.scale);g.position.set(sx,(o.y!=null?o.y:Math.max(0,H(sx,sz))),sz);scene.add(g);

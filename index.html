@@ -673,9 +673,10 @@ function keyLabel(c){if(!c)return '-';if(c.startsWith('Key'))return c.slice(3);i
 function saveKB(){try{localStorage.setItem('shutter_keys',JSON.stringify(KB));}catch(e){}updateKeyHelp();}
 function updateKeyHelp(){const el=$('#keys');if(!el)return;const k=a=>`<b>${keyLabel(KB[a])}</b>`;el.innerHTML=`${k('fwd')}${k('left')}${k('back')}${k('right')} 이동 · ${k('run')} 달리기 · ${k('turnL')}${k('turnR')}${k('lookU')}${k('lookD')}·<b>드래그</b> 시점 · ${k('cam')} 카메라 · <b>클릭</b>/${k('shoot')} 촬영 · <b>휠</b> 줌 · ${k('act')} 대화·상호작용 · ${k('phone')} 폰 · ${k('map')} 지도`;}
 function settingsHTML(){return `<h3>조작키</h3><p class="muted">바꿀 항목을 누른 뒤 원하는 키를 누르세요. (Esc 취소)</p><div class="kb">${Object.keys(KB_DEF).map(a=>`<span>${KB_NAME[a]}</span><button data-kb="${a}" class="${capAct===a?'cap':''}">${capAct===a?'키를 누르세요…':keyLabel(KB[a])}</button>`).join('')}</div>
-  <div class="btns"><button class="btn alt" data-kbreset="1">기본 조작으로</button></div><h3>그래픽</h3><div class="qsel">${[['high','높음'],['mid','보통'],['low','낮음']].map(([k,v])=>`<button data-q="${k}" class="${QUAL===k?'on':''}">${v}</button>`).join('')}</div><p class="muted">높음: 빛 번짐·색 보정·풀 많이 · 보통: 색 보정·풀 적당히 · 낮음: 효과 끔 (느린 기기용)</p>`;}
+  <div class="btns"><button class="btn alt" data-kbreset="1">기본 조작으로</button></div><h3>배경음악</h3><div style="display:flex;align-items:center;gap:10px"><span>🔈</span><input type="range" min="0" max="100" step="5" value="${Math.round(BGM.vol*100)}" data-bgm="1" aria-label="배경음악 음량" style="flex:1"><b id="bgmV">${Math.round(BGM.vol*100)}</b></div><p class="muted">노래: Cozy Blocktime</p><h3>그래픽</h3><div class="qsel">${[['high','높음'],['mid','보통'],['low','낮음']].map(([k,v])=>`<button data-q="${k}" class="${QUAL===k?'on':''}">${v}</button>`).join('')}</div><p class="muted">높음: 빛 번짐·색 보정·풀 많이 · 보통: 색 보정·풀 적당히 · 낮음: 효과 끔 (느린 기기용)</p>`;}
 function applyQuality(){if(typeof GR!=='undefined'){GR.max=QUAL==='high'?(isTouch?1700:3400):QUAL==='mid'?1400:600;if(player&&GR.im)updGrass(player.g.position,true);}usePost=QUAL!=='low';if(typeof bloomPass!=='undefined'&&bloomPass)bloomPass.enabled=QUAL==='high';}
 function settingsClick(t,rerender){if(t.dataset.kb){capAct=t.dataset.kb;rerender();return true;}if(t.dataset.kbreset){KB=Object.assign({},KB_DEF);saveKB();rerender();return true;}if(t.dataset.q){QUAL=t.dataset.q;try{localStorage.setItem('shutter_q',QUAL);}catch(e){}applyQuality();rerender();return true;}return false;}
+addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.bgm)return;bgmVol(+t.value/100);const v=document.querySelector('#bgmV');if(v)v.textContent=t.value;});
 addEventListener('keydown',e=>{if(!capAct)return;e.preventDefault();e.stopImmediatePropagation();if(e.code!=='Escape'){for(const a in KB)if(KB[a]===e.code&&a!==capAct)KB[a]=KB[capAct];KB[capAct]=e.code;saveKB();}capAct=null;if(!$('#tModal')||$('#tModal').hidden){if(P.kind)renderPanel();}else titleModal('set');},true);
 let look=null;
 canvas.addEventListener('pointerdown',e=>{canvas.focus();if(look)return;look={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0,type:e.pointerType};canvas.setPointerCapture(e.pointerId);});
@@ -1699,6 +1700,14 @@ function buildMountains(){const haze=C('#c3dcef'),c=new THREE.Color();const MM=m
 
 /* ================= 소리 ================= */
 let AC=null;
+const BGM={el:null,vol:.5};try{const v=localStorage.getItem('shutter_bgm');if(v!=null)BGM.vol=+v;}catch(e){}
+async function initBGM(){let url=null;try{const r=await fetch('audio/bgm.mp3');if(!r.ok||!/audio|mpeg|octet/.test(r.headers.get('content-type')||''))throw 0;url=URL.createObjectURL(await r.blob());}
+  catch(e){try{await loadScript('mjs/bgm.js');const b=window.__M&&window.__M.bgm;if(b){const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);url=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));delete window.__M.bgm;}}catch(e2){}}
+  if(!url)return;const a=new Audio(url);a.loop=true;a.volume=BGM.vol;a.preload='auto';BGM.el=a;bgmPlay();}
+function bgmPlay(){if(BGM.el&&BGM.vol>0&&BGM.el.paused&&!document.hidden)BGM.el.play().catch(()=>{});}
+function bgmVol(v){BGM.vol=v;try{localStorage.setItem('shutter_bgm',v);}catch(e){}if(BGM.el){BGM.el.volume=v;if(v<=0)BGM.el.pause();else bgmPlay();}}
+addEventListener('pointerdown',bgmPlay);addEventListener('keydown',bgmPlay);addEventListener('touchstart',bgmPlay);
+document.addEventListener('visibilitychange',()=>{if(!BGM.el)return;if(document.hidden)BGM.el.pause();else bgmPlay();});
 function sfx(type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
   if(type==='shutter'||type==='boom'){const len=type==='boom'?.9:.11,bf=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++){const f=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-f,type==='boom'?2:3)*(type==='shutter'&&f>.4&&f<.55?.15:1);}
     const s=AC.createBufferSource();s.buffer=bf;const g=AC.createGain();g.gain.value=type==='boom'?.12:.45;if(type==='boom'){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;s.connect(lp).connect(g);}else s.connect(g);g.connect(AC.destination);s.start();}
@@ -1727,7 +1736,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   else{const a=T*.035;const tx=-20+Math.cos(a+.9)*8,tz=-14+Math.sin(a+.9)*8;cam.position.set(-20+Math.cos(a)*44,27+Math.sin(T*.11)*1.5,-14+Math.sin(a)*44);cam.lookAt(tx,2,tz);if(player){player.g.position.set(tx,0,tz);player.g.visible=false;}S.gameMin=10.2*60;S.wx='clear';updateEnv(dt);updateLife(dt,T);
     hudT-=dt;if(hudT<0){hudT=.25;const cp=cam.position;for(const im of IMS){const sp=im.geometry.boundingSphere;im.visible=Math.hypot(sp.center.x-cp.x,sp.center.z-cp.z)-sp.radius<240;}for(const f of farObjs)f.o.visible=Math.hypot(f.x-cp.x,f.z-cp.z)<f.far;updTerrain(cp);if(player)updGrass(player.g.position);}}
   renderFrame();perfCheck(dt);}
-async function boot(){
+async function boot(){initBGM();
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1800))]);}catch(e){}
   buildTerrain();buildWater();buildMountains();buildButterflies();buildRoads();buildTownDetails();buildLandscape();buildTown();buildLife();buildSkyStuff();regionTrees();buildTrees();
   await Promise.race([loadModels(),new Promise(r=>setTimeout(r,45000))]);try{applyStyle();}catch(e){console.warn('model apply',e);}try{buildRegions();}catch(e){console.warn('regions',e);}try{buildQuestNPCs();}catch(e){console.warn('qnpc',e);}try{placeNature();}catch(e){console.warn('nature',e);}buildGrass();

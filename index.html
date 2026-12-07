@@ -1668,12 +1668,16 @@ function cutTris(root,fn){root.updateMatrixWorld(true);const b0=new THREE.Box3()
   root.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;const ge=m.geometry,P=ge.attributes.position,I=ge.index.array,keep=[];for(let t=0;t<I.length;t+=3){let cy=0,cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(P,I[t+k]).applyMatrix4(m.matrixWorld);cy+=v.y/3;cx+=v.x/3;cz+=v.z/3;}
     if(!fn((cy-b0.min.y)/H0,(cx-cx0)/H0,(cz-cz0)/H0))keep.push(I[t],I[t+1],I[t+2]);}ge.setIndex(keep);});}
 const VCUT={v_cat_farmer:(yn,x,z)=>(yn>.86&&z<-.02)||(yn>.77&&z<-.135)||(yn>.83&&Math.abs(x)<.115)};
-function meshVillager(gl,h,key){if(key&&VCUT[key]&&!gl.userData.cut){cutTris(gl.scene,VCUT[key]);gl.userData.cut=1;}const w=norm(worldClone(gl.scene),{h});w.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=false;if(c.material){c.material.roughness=Math.max(.55,c.material.roughness||1);c.material.metalness=0;}}});
-  const pivot=new THREE.Group();pivot.add(w);const root=new THREE.Group();root.add(pivot);
+const VLEGS={v_cat_farmer:{k:.13,x:.085,r:.052,c:'#f2b33d',p:'#fff4e6'}};
+function meshVillager(gl,h,key){if(key&&VCUT[key]&&!gl.userData.cut){cutTris(gl.scene,VCUT[key]);gl.userData.cut=1;}const LG=VLEGS[key];const bodyH=LG?h*(1-LG.k):h;const w=norm(worldClone(gl.scene),{h:bodyH});w.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=false;if(c.material){c.material.roughness=Math.max(.55,c.material.roughness||1);c.material.metalness=0;}}});
+  const pivot=new THREE.Group();pivot.add(w);const root=new THREE.Group();root.add(pivot);const legs=[];
+  if(LG){const lh=h*LG.k+h*.04;w.position.y+=h*LG.k;const fm=new THREE.MeshStandardMaterial({color:C(LG.c),roughness:.8}),pm=new THREE.MeshStandardMaterial({color:C(LG.p),roughness:.85});
+    for(const sd of [-1,1]){const lg=new THREE.Group();lg.position.set(sd*LG.x*h,lh,0);const cy=new THREE.Mesh(new THREE.CylinderGeometry(LG.r*h,LG.r*h*.95,lh,12),fm);cy.position.y=-lh/2;cy.castShadow=true;lg.add(cy);
+      const ft=new THREE.Mesh(new THREE.SphereGeometry(LG.r*h*1.25,14,10),pm);ft.scale.set(1,.62,1.3);ft.position.set(0,-lh+LG.r*h*.55,LG.r*h*.35);ft.castShadow=true;lg.add(ft);pivot.add(lg);legs.push(lg);}}
   root.userData={mixer:{timeScale:1},proc:{st:'idle',ph:rnd()*9,t:0,anim(u){const ph=u.ph;pivot.scale.set(1,1,1);
-    if(u.st==='walk'||u.st==='run'){const st=ph*.62;pivot.position.y=Math.abs(Math.sin(st))*.022*h;pivot.rotation.z=Math.sin(st)*.045;pivot.rotation.y=Math.sin(st)*.035;pivot.rotation.x=.02;}
-    else if(u.st==='talk'){pivot.position.y=0;pivot.rotation.z=Math.sin(ph*.9)*.02;pivot.rotation.y=0;pivot.rotation.x=Math.max(0,Math.sin(ph*1.6))*.035;}
-    else{pivot.position.y=0;pivot.rotation.z=Math.sin(ph*.35)*.012;pivot.rotation.y=0;pivot.rotation.x=0;}}}};
+    if(u.st==='walk'||u.st==='run'){const st=ph*.62;legs.forEach((l,i)=>l.rotation.x=Math.sin(st+i*Math.PI)*.55);pivot.position.y=Math.abs(Math.sin(st))*.022*h;pivot.rotation.z=Math.sin(st)*.045;pivot.rotation.y=Math.sin(st)*.035;pivot.rotation.x=.02;}
+    else if(u.st==='talk'){legs.forEach(l=>l.rotation.x=0);pivot.position.y=0;pivot.rotation.z=Math.sin(ph*.9)*.02;pivot.rotation.y=0;pivot.rotation.x=Math.max(0,Math.sin(ph*1.6))*.035;}
+    else{legs.forEach(l=>l.rotation.x=0);pivot.position.y=0;pivot.rotation.z=Math.sin(ph*.35)*.012;pivot.rotation.y=0;pivot.rotation.x=0;}}}};
   PROCS.push(root);return root;}
 function addWanderer(gl,x,z,rad,h=1.2,o={}){if(!gl)return;let m;if(typeof gl==='string'){m=folk(gl,o.shirt);}else if(o.villager){m=meshVillager(gl,h,o.villager);}else{if(!THREE.SkeletonUtils)return;const kk=gl.animations.some(a=>a.name==='Walking_A');m=animChar(gl,{h,clips:kk?{idle:/^Idle$/,walk:/^Walking_A$/}:{walk:/walk/i,idle:/idle$/i},start:'idle'});}
   let sx=x,sz=z;if(!o.exact)for(let k=0;k<40&&!freeSpot(sx,sz,.9);k++){const a=k*2.4,d=1.5+k*.6;sx=x+Math.cos(a)*d;sz=z+Math.sin(a)*d;}const g=new THREE.Group();g.add(m);if(o.scale)m.scale.setScalar(o.scale);g.position.set(sx,(o.y!=null?o.y:Math.max(0,H(sx,sz))),sz);scene.add(g);

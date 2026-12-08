@@ -642,7 +642,7 @@ function buildSkyStuff(){
 }
 
 /* ================= 시간 · 날씨 ================= */
-const CREDITS=[['Cute Chick (CC BY 4.0)','iclartworks','https://sketchfab.com/3d-models/cute-chick-623cc9c755b0417f920037866065efcb','병아리 주민'],['Free Pack - Cartoon Dog, Cat (CC BY 4.0)','polyone','https://sketchfab.com/3d-models/free-pack-cartoon-dog-cat-a79da8187fc145a4b6766a402f6505fc','마을 강아지·고양이'],['KayKit Medieval Hexagon Pack (CC0)','Kay Lousberg','','동화풍 집·시장·교회·탑·바위·구름·소품'],['KayKit City Builder Bits (CC0)','Kay Lousberg','','도시 건물·바퀴 달린 자동차·소화전'],['KayKit Character Pack: Adventurers (CC0)','Kay Lousberg','','주인공·마법사·바이킹·기사 주민'],['Low poly assets','cerura_vinula','c5f2e7eacc0f4e659c4188925fcb84f1','꽃·덤불·벤치·가로등'],['Low poly Stylized Nature Pack','satendra5286','9c773e846c6e4448b26b2cdecb2b91bf','바위·꽃'],['Stylized fountain','hermiMarske','1b88af909c6d4862a268823d0b0f1eed','광장 분수'],['Lighthouse Island','XX-XX','9fddc3ff4b914afe9afb2f1e78b22898','등대 섬'],['Windmill Stylized','a_l_e_x_a_n_d_e_r','a7780e3667954bbf97bb619cb8a3e272','풍차'],['Stylized Toon Ice Cream Hand Car','ozcanburak8','8fb592ee30ea450f9e2c42c81ee5c837','아이스크림 수레'],['Dachshund Dog','spooneystone','cb0abb276cc247f095c0c527db987276','강아지'],['Deer PSX Low Poly','xylvnking','f79d0537dbde4359b04173337059b24f','사슴'],['Hot Air Balloon - Low Poly','Styro4','a420e9196b744919806ae532b3a11bf7','열기구'],['Simple Low poly Boat','jeweljohn','b8684a35976c448d8eca6b11240dd85f','배']];
+const CREDITS=[['Low Poly Pig (CC BY 4.0)','Nicknamz','https://sketchfab.com/3d-models/low-poly-pig-5d20918db52e47cbad6c7194db202075','목장 돼지'],['Sheep (CC BY 4.0)','Kinga Kroliczek','https://sketchfab.com/3d-models/sheep-fb30303a25dc4badad445217600206e5','목장 양'],['Cute Chick (CC BY 4.0)','iclartworks','https://sketchfab.com/3d-models/cute-chick-623cc9c755b0417f920037866065efcb','병아리 주민'],['Free Pack - Cartoon Dog, Cat (CC BY 4.0)','polyone','https://sketchfab.com/3d-models/free-pack-cartoon-dog-cat-a79da8187fc145a4b6766a402f6505fc','마을 강아지·고양이'],['KayKit Medieval Hexagon Pack (CC0)','Kay Lousberg','','동화풍 집·시장·교회·탑·바위·구름·소품'],['KayKit City Builder Bits (CC0)','Kay Lousberg','','도시 건물·바퀴 달린 자동차·소화전'],['KayKit Character Pack: Adventurers (CC0)','Kay Lousberg','','주인공·마법사·바이킹·기사 주민'],['Low poly assets','cerura_vinula','c5f2e7eacc0f4e659c4188925fcb84f1','꽃·덤불·벤치·가로등'],['Low poly Stylized Nature Pack','satendra5286','9c773e846c6e4448b26b2cdecb2b91bf','바위·꽃'],['Stylized fountain','hermiMarske','1b88af909c6d4862a268823d0b0f1eed','광장 분수'],['Lighthouse Island','XX-XX','9fddc3ff4b914afe9afb2f1e78b22898','등대 섬'],['Windmill Stylized','a_l_e_x_a_n_d_e_r','a7780e3667954bbf97bb619cb8a3e272','풍차'],['Stylized Toon Ice Cream Hand Car','ozcanburak8','8fb592ee30ea450f9e2c42c81ee5c837','아이스크림 수레'],['Dachshund Dog','spooneystone','cb0abb276cc247f095c0c527db987276','강아지'],['Deer PSX Low Poly','xylvnking','f79d0537dbde4359b04173337059b24f','사슴'],['Hot Air Balloon - Low Poly','Styro4','a420e9196b744919806ae532b3a11bf7','열기구'],['Simple Low poly Boat','jeweljohn','b8684a35976c448d8eca6b11240dd85f','배']];
 const DOW=['월','화','수','목','금','토','일'];
 const day=()=>Math.floor(S.gameMin/1440)+1, hour=()=>(S.gameMin/60)%24;
 const isSunday=()=>(day()-1)%7===6;
@@ -1166,7 +1166,7 @@ function openResult(id){openPanel('result',null,id);}
 const TG={};function addTreePt(x,z,s){const k=Math.floor(x/16)+','+Math.floor(z/16);(TG[k]=TG[k]||[]).push([x,z,s]);}
 function treesNear(x,z){const out=[];const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=TG[(cx+i)+','+(cz+j)];if(a)out.push(...a);}return out;}
 const GLB={},mixers=[],camOcc=[],dogs=[],signMeshes=signMeshList;
-const MODEL_FILES=['kk_hex','kk_hex2','kk_city','kk_rogue','kk_mage','kk_barbarian','kk_knight','lpassets','naturepack','fountain','lighthouse2','icecream','dachshund','windmill','deer','balloon','boat','sk_chick','sk_dogcat'];
+const MODEL_FILES=['kk_hex','kk_hex2','kk_city','kk_rogue','kk_mage','kk_barbarian','kk_knight','lpassets','naturepack','fountain','lighthouse2','icecream','dachshund','windmill','deer','balloon','boat','sk_chick','sk_dogcat','sk_sheep','sk_pig'];
 let lhPos=new V3(165,11,150);
 function b64buf(b){const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer;}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
@@ -1893,7 +1893,63 @@ function lpVillager(sp,o={}){const P=LPSP[sp]||LPSP.cat;const g=new THREE.Group(
 const LPMAP={panda:'panda',cat:'cat',rabbit:'rabbit',bear:'bear',dog:'dog',fox:'fox',sheep:'sheep',penguin:'penguin'};
 function folk(sp,shirt,outfit){return lpVillager(LPMAP[sp]||sp,{shirt,outfit});}
 /* 네 발 동물 (로우폴리) */
-function quad(kind){if(/^(cat|cat2|cat3|cat4|dog)$/.test(kind)&&GLB.sk_dogcat){const p=skPet(kind);if(p)return p;}return lpQuad(kind);}
+
+/* 양 (Kinga Kroliczek, CC BY): 부위별 메시 → 네 다리 분리 + 머리 관절 */
+function skSheep(){const gl=GLB.sk_sheep;if(!gl)return null;const src=gl.scene.clone(true);const w=new THREE.Group();w.add(src);w.updateMatrixWorld(true);
+  const bake=[];src.traverse(n=>{if(n.isMesh){const g=n.geometry.clone();g.applyMatrix4(n.matrixWorld);bake.push({nm:n.name,g,mat:n.material});}});
+  const bb=new THREE.Box3();bake.forEach(b=>{b.g.computeBoundingBox();bb.union(b.g.boundingBox);});const S=.82/(bb.max.y-bb.min.y);
+  const T=new THREE.Matrix4().makeScale(S,S,S).multiply(new THREE.Matrix4().makeTranslation(-(bb.max.x+bb.min.x)/2,-bb.min.y,-(bb.max.z+bb.min.z)/2));bake.forEach(b=>{b.g.applyMatrix4(T);b.g.computeBoundingBox();});
+  const mat=m=>{const c=m.clone();c.roughness=Math.max(.6,c.roughness||0);c.metalness=0;return c;};
+  const root=new THREE.Group();const body=lpPivot(root,0,0,0);
+  const quadSplit=(g)=>{const P=g.attributes.position,I=g.index?g.index.array:null,n=I?I.length:P.count;const q=[[],[],[],[]];for(let t=0;t<n;t+=3){const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;const x=(P.getX(a)+P.getX(b)+P.getX(c))/3,z=(P.getZ(a)+P.getZ(b)+P.getZ(c))/3;q[(x<0?0:1)+(z>0?0:2)].push(a,b,c);}
+    return q.map(ix=>{const ng=g.clone();ng.setIndex(ix);const bx=new THREE.Box3(),v=new THREE.Vector3();for(const k of ix){v.fromBufferAttribute(P,k);bx.expandByPoint(v);}ng.boundingBox=bx;return ng;});};
+  const legG=bake.filter(b=>/^Legs_Skin/.test(b.nm)),feetG=bake.filter(b=>/^Legs_Eyes_Feet/.test(b.nm));const legs=[];
+  for(let k=0;k<4;k++){let top=null;const parts=[];legG.forEach(b=>{const g=quadSplit(b.g)[k];parts.push([g,b.mat]);top=top?top.union(g.boundingBox):g.boundingBox.clone();});feetG.forEach(b=>parts.push([quadSplit(b.g)[k],b.mat]));
+    const px=(top.min.x+top.max.x)/2,pz=(top.min.z+top.max.z)/2,py=top.max.y;const pv=lpPivot(root,px,py,pz);parts.forEach(([g,m])=>{const ms=new THREE.Mesh(g,mat(m));ms.position.set(-px,-py,-pz);ms.castShadow=true;pv.add(ms);});legs.push(pv);}
+  const headNames=/^(Head|Eyes|Ear|Nose)/;const hb=new THREE.Box3();bake.filter(b=>/^Head_Skin/.test(b.nm)).forEach(b=>hb.union(b.g.boundingBox));
+  const hx=0,hy=hb.min.y+(hb.max.y-hb.min.y)*.3,hz=hb.min.z+(hb.max.z-hb.min.z)*.15;const head=lpPivot(body,hx,hy,hz);let eyes=null;
+  bake.forEach(b=>{if(/^Legs/.test(b.nm))return;const m=new THREE.Mesh(b.g,mat(b.mat));m.castShadow=true;if(headNames.test(b.nm)){if(/^Eyes/.test(b.nm)){const e=b.g.boundingBox;const cy=(e.min.y+e.max.y)/2;eyes=lpPivot(head,0,cy-hy,.025);m.position.set(-hx,-cy,-hz);eyes.add(m);}else{m.position.set(-hx,-hy,-hz);head.add(m);}}else body.add(m);});
+  const st={wk:0,graze:0,bl:0,blink:2,look:0,lookT:3};root.userData.react=(n,d)=>{st.hop=d||1;};root.userData.kind='sheep';
+  return finish(root,u=>{const dt=Math.min(.1,Math.max(0,u.t-(st.lt||u.t)));st.lt=u.t;const mv=u.st==='walk';st.wk=lerp(st.wk,mv?1:0,1-Math.exp(-dt*9));st.graze=lerp(st.graze,u.st==='graze'?1:0,1-Math.exp(-dt*3));
+    const s=Math.sin(u.ph*1.2),c=Math.cos(u.ph*1.2);legs.forEach((l,i)=>{const pair=(i===0||i===3)?1:-1;l.rotation.x=s*pair*.5*st.wk;});
+    body.position.y=Math.abs(c)*.02*st.wk+Math.sin(u.t*2)*.004;body.rotation.z=s*.03*st.wk;
+    st.lookT-=dt;if(st.lookT<=0){st.lookT=R(2,5);st.look=rnd()<.5?R(-.5,.5):0;}head.rotation.y=lerp(head.rotation.y,st.look*(1-st.wk)*(1-st.graze),1-Math.exp(-dt*3));
+    head.rotation.x=st.graze*(.75+Math.sin(u.t*5)*.06)+Math.sin(u.ph*2.4)*.05*st.wk;
+    if(st.hop>0){st.hop-=dt;root.position.y=Math.abs(Math.sin(u.t*10))*.1;}else root.position.y=0;
+    st.blink-=dt;if(st.blink<=0){st.bl=.12;st.blink=R(2,5);}if(st.bl>0)st.bl-=dt;if(eyes)eyes.scale.y=st.bl>0?.12:1;});}
+
+/* 돼지 (Nicknamz, CC BY): 한 덩어리 메시 → 다리 4개·머리 뼈를 자동으로 넣어 움직임 */
+function skPig(){const gl=GLB.sk_pig;if(!gl)return null;const src=gl.scene.clone(true);const w=new THREE.Group();w.add(src);w.updateMatrixWorld(true);
+  const bake=[];src.traverse(n=>{if(n.isMesh){const g=n.geometry.clone();g.applyMatrix4(n.matrixWorld);bake.push({nm:n.name,g,mat:n.material});}});
+  const bb=new THREE.Box3();bake.forEach(b=>{b.g.computeBoundingBox();bb.union(b.g.boundingBox);});const S=.72/(bb.max.y-bb.min.y);
+  const T=new THREE.Matrix4().makeScale(S,S,S).multiply(new THREE.Matrix4().makeTranslation(-(bb.max.x+bb.min.x)/2,-bb.min.y,-(bb.max.z+bb.min.z)/2));bake.forEach(b=>{b.g.applyMatrix4(T);b.g.computeBoundingBox();});
+  const mat=m=>{const c=m.clone();c.roughness=Math.max(.6,c.roughness||0);c.metalness=0;return c;};
+  const bodyB=bake.find(b=>/^Cube/.test(b.nm));const g=bodyB.g;const P=g.attributes.position;const bx=g.boundingBox;const Hh=bx.max.y-bx.min.y,Ll=bx.max.z-bx.min.z;
+  const cx=(bx.min.x+bx.max.x)/2,cz=(bx.min.z+bx.max.z)/2;const legTop=bx.min.y+Hh*.3,bl=Hh*.06;
+  /* 다리 중심 찾기 */
+  const C=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>bx.min.y+Hh*.15)continue;const x=P.getX(i),z=P.getZ(i);const k=(x<cx?0:1)+(z>cz?0:2);C[k][0]+=x;C[k][1]+=z;C[k][2]++;}
+  const LC=C.map(([a,b,n])=>n?[a/n,b/n]:[cx,cz]);
+  const headZ=bx.min.z+Ll*.62;const root=new THREE.Bone(),bh=new THREE.Bone();root.add(bh);bh.position.set(cx,bx.min.y+Hh*.55,headZ);
+  const legsB=LC.map(([x,z])=>{const b=new THREE.Bone();b.position.set(x,legTop,z);root.add(b);return b;});
+  const N=P.count,si=new Uint16Array(N*4),sw=new Float32Array(N*4);
+  for(let i=0;i<N;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const k=(x<cx?0:1)+(z>cz?0:2);const wl=clamp((legTop+bl-y)/(2*bl),0,1);const wh=clamp((z-headZ+Ll*.05)/(Ll*.1),0,1)*(1-wl);
+    si[i*4]=0;si[i*4+1]=2+k;si[i*4+2]=1;sw[i*4]=1-wl-wh;sw[i*4+1]=wl;sw[i*4+2]=wh;}
+  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+  const m0=mat(bodyB.mat);m0.skinning=true;const sm=new THREE.SkinnedMesh(g,m0);sm.add(root);sm.castShadow=true;sm.frustumCulled=false;
+  const outer=new THREE.Group();outer.add(sm);sm.updateMatrixWorld(true);sm.bind(new THREE.Skeleton([root,bh,...legsB]),new THREE.Matrix4());
+  /* 눈은 머리 뼈에, 꼬리는 몸에 */
+  const eyes=[];bake.filter(b=>/^Sphere/.test(b.nm)).forEach(b=>{const e=b.g.boundingBox;const c=new THREE.Vector3();e.getCenter(c);const gg=b.g.clone();gg.translate(-c.x,-c.y,-c.z);const m=new THREE.Mesh(gg,mat(b.mat));m.position.copy(c).sub(bh.position);bh.add(m);eyes.push(m);});
+  let tail=null;bake.filter(b=>/^Plane/.test(b.nm)).forEach(b=>{const e=b.g.boundingBox;const px=(e.min.x+e.max.x)/2,py=(e.min.y+e.max.y)/2,pz=e.max.z;tail=lpPivot(outer,px,py,pz);const m=new THREE.Mesh(b.g,mat(b.mat));m.position.set(-px,-py,-pz);tail.add(m);});
+  const st={wk:0,graze:0,bl:0,blink:2,look:0,lookT:3};outer.userData.react=(n,d)=>{st.hop=d||1;};outer.userData.kind='pig';
+  return finish(outer,u=>{const dt=Math.min(.1,Math.max(0,u.t-(st.lt||u.t)));st.lt=u.t;const mv=u.st==='walk';st.wk=lerp(st.wk,mv?1:0,1-Math.exp(-dt*9));st.graze=lerp(st.graze,u.st==='graze'?1:0,1-Math.exp(-dt*3));
+    const s=Math.sin(u.ph*1.3),c=Math.cos(u.ph*1.3);legsB.forEach((l,i)=>{const pair=(i===0||i===3)?1:-1;l.rotation.x=s*pair*.45*st.wk;});
+    sm.position.y=Math.abs(c)*.02*st.wk;sm.rotation.z=s*.03*st.wk;
+    st.lookT-=dt;if(st.lookT<=0){st.lookT=R(2,5);st.look=rnd()<.5?R(-.45,.45):0;}bh.rotation.y=lerp(bh.rotation.y,st.look*(1-st.wk)*(1-st.graze),1-Math.exp(-dt*3));
+    bh.rotation.x=st.graze*(.45+Math.sin(u.t*6)*.05)+Math.sin(u.ph*2.6)*.04*st.wk;
+    if(tail)tail.rotation.y=Math.sin(u.t*(mv?10:3))*.5;
+    if(st.hop>0){st.hop-=dt;outer.position.y=Math.abs(Math.sin(u.t*10))*.1;}else outer.position.y=0;
+    st.blink-=dt;if(st.blink<=0){st.bl=.12;st.blink=R(2,5);}if(st.bl>0)st.bl-=dt;eyes.forEach(e=>e.scale.y=st.bl>0?.12:1);});}
+function quad(kind){if(/^(cat|cat2|cat3|cat4|dog)$/.test(kind)&&GLB.sk_dogcat){const p=skPet(kind);if(p)return p;}if(kind==='sheep'&&GLB.sk_sheep){const p=skSheep();if(p)return p;}if(kind==='pig'&&GLB.sk_pig){const p=skPig();if(p)return p;}return lpQuad(kind);}
 function lpQuad(kind){const g=new THREE.Group();let body,head,legs=[],tail=null,neck;
   const cfg={cat:{s:.5,fur:'#f0a24e',fur2:'#d9792c',bel:'#fbe7cf',ear:'cat',nose:'#f08aa0',collar:'#d9363e',bell:1,tail:'cat'},
     cat2:{s:.5,fur:'#5c5c66',fur2:'#45454d',bel:'#e8e6e2',ear:'cat',nose:'#f08aa0',collar:'#3f8fd9',tail:'cat'},

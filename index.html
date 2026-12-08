@@ -1165,7 +1165,7 @@ function openResult(id){openPanel('result',null,id);}
 const TG={};function addTreePt(x,z,s){const k=Math.floor(x/16)+','+Math.floor(z/16);(TG[k]=TG[k]||[]).push([x,z,s]);}
 function treesNear(x,z){const out=[];const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=TG[(cx+i)+','+(cz+j)];if(a)out.push(...a);}return out;}
 const GLB={},mixers=[],camOcc=[],dogs=[],signMeshes=signMeshList;
-const MODEL_FILES=['kk_hex','kk_hex2','kk_city','kk_rogue','kk_mage','kk_barbarian','kk_knight','lpassets','naturepack','fountain','lighthouse2','icecream','dachshund','windmill','deer','balloon','boat','v_cat_farmer','v_dog_mail','v_bear_chef','v_bunny_maid'];
+const MODEL_FILES=['kk_hex','kk_hex2','kk_city','kk_rogue','kk_mage','kk_barbarian','kk_knight','lpassets','naturepack','fountain','lighthouse2','icecream','dachshund','windmill','deer','balloon','boat','v_cat_farmer','v_dog_mail','v_bear_chef','v_bunny_maid','v_beaver'];
 let lhPos=new V3(165,11,150);
 function b64buf(b){const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer;}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
@@ -1541,6 +1541,7 @@ function extraNPCs(){const W=(sp,x,z,rad,o={})=>addWanderer(sp,x,z,rad,1.2,o);
   if(GLB.v_cat_farmer){W(GLB.v_cat_farmer,-240,84,7,{vh:1.34,villager:'v_cat_farmer',kind:'농부 고양이',nick:'보리'});W(GLB.v_cat_farmer,-247,87,0,{vh:1.34,villager:'v_cat_farmer',kind:'농부 고양이',rot:Math.PI*.15});}
   if(GLB.v_bear_chef){W(GLB.v_bear_chef,-14,-12,6,{vh:1.4,villager:'v_bear_chef',kind:'요리사 곰',nick:'모카'});}
   if(GLB.v_bunny_maid){W(GLB.v_bunny_maid,22,-22,14,{vh:1.4,villager:'v_bunny_maid',kind:'메이드 토끼',nick:'솜이'});W(GLB.v_bunny_maid,-58,58,12,{vh:1.4,villager:'v_bunny_maid',kind:'메이드 토끼',nick:'몽이'});}
+  if(GLB.v_beaver){W(GLB.v_beaver,-196,-4,10,{vh:1.3,villager:'v_beaver',kind:'목수 비버',nick:'통통'});W(GLB.v_beaver,60,-60,14,{vh:1.3,villager:'v_beaver',kind:'목수 비버',nick:'단단'});}
   if(GLB.v_dog_mail){W(GLB.v_dog_mail,-16,-22,30,{vh:1.38,villager:'v_dog_mail',kind:'우편배달부 강아지',nick:'콩이'});W(GLB.v_dog_mail,40,40,26,{vh:1.38,villager:'v_dog_mail',kind:'우편배달부 강아지'});}
   [[-32,-30,Math.PI/4,.55],[-8,-10,-3*Math.PI/4,-.55]].forEach(([x,z,r,off],i)=>{const fx=Math.sin(r),fz=Math.cos(r),lx=Math.cos(r),lz=-Math.sin(r);W(i?'bear':'cat',x+fx*.12+lx*off,z+fz*.12+lz*off,0,{rot:r,pose:'sit',exact:1,y:SEAT_Y});});}
 function buildWorld3(){const sub=(name,value,r,x,y,z,extra={})=>RSUB.push([name,value,r,x,y,z,extra]);
@@ -1689,7 +1690,7 @@ const FOLKNAME={panda:'판다',cat:'고양이',rabbit:'토끼',bear:'곰',dog:'�
 function cutTris(root,fn){root.updateMatrixWorld(true);const b0=new THREE.Box3().setFromObject(root);const H0=b0.max.y-b0.min.y,cx0=(b0.max.x+b0.min.x)/2,cz0=(b0.max.z+b0.min.z)/2;const v=new THREE.Vector3();
   root.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;const ge=m.geometry,P=ge.attributes.position,I=ge.index.array,keep=[];for(let t=0;t<I.length;t+=3){let cy=0,cx=0,cz=0;for(let k=0;k<3;k++){v.fromBufferAttribute(P,I[t+k]).applyMatrix4(m.matrixWorld);cy+=v.y/3;cx+=v.x/3;cz+=v.z/3;}
     if(!fn((cy-b0.min.y)/H0,(cx-cx0)/H0,(cz-cz0)/H0))keep.push(I[t],I[t+1],I[t+2]);}ge.setIndex(keep);});}
-const VCUT={v_cat_farmer:(yn,x,z)=>(yn>.86&&z<-.02)||(yn>.77&&z<-.135)||(yn>.83&&Math.abs(x)<.115)};
+const VCUT={v_beaver:(yn,x,z)=>yn<.1&&z>-.15,v_cat_farmer:(yn,x,z)=>(yn>.86&&z<-.02)||(yn>.77&&z<-.135)||(yn>.83&&Math.abs(x)<.115)};
 /* 정적 AI 메시 → 다리 뼈 2개짜리 스킨 메시 (자연스러운 걸음) */
 function skinLegs(w,h){w.updateMatrixWorld(true);const out=new THREE.Group();const meshes=[];w.traverse(m=>{if(m.isMesh)meshes.push(m);});
   const geos=meshes.map(m=>{const g=m.geometry.clone();g.applyMatrix4(m.matrixWorld);return g;});
@@ -1714,7 +1715,7 @@ function skinLegs(w,h){w.updateMatrixWorld(true);const out=new THREE.Group();con
   out.updateMatrixWorld(true);const sk=new THREE.Skeleton([root,bl,br,bh]);out.children.forEach(sm=>{if(sm.isSkinnedMesh)sm.bind(sk,new THREE.Matrix4());});
   out.userData.legBones=[bl,br];out.userData.headBone=bh;return out;}
 const VSKIN={v_dog_mail:1};
-const VLEGS={v_cat_farmer:{k:.13,x:.085,r:.052,c:'#f2b33d',p:'#fff4e6'},v_bear_chef:{k:.12,x:.1,r:.06,c:'#9b6a43',p:'#6e4a2f'}};
+const VLEGS={v_cat_farmer:{k:.13,x:.085,r:.052,c:'#f2b33d',p:'#fff4e6'},v_bear_chef:{k:.12,x:.1,r:.06,c:'#9b6a43',p:'#6e4a2f'},v_beaver:{k:.13,x:.1,r:.065,c:'#5b84b1',p:'#6b4a32'}};
 function meshVillager(gl,h,key){if(key&&VCUT[key]&&!gl.userData.cut){cutTris(gl.scene,VCUT[key]);gl.userData.cut=1;}const LG=VLEGS[key];const bodyH=LG?h*(1-LG.k):h;let w=norm(worldClone(gl.scene),{h:bodyH});let skinBones=null,headB=null;if(VSKIN[key]!==false&&!LG){const sk=skinLegs(w,h);if(sk){w=sk;skinBones=sk.userData.legBones;headB=sk.userData.headBone;}}w.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=false;if(c.material){c.material.roughness=Math.max(.55,c.material.roughness||1);c.material.metalness=0;}}});
   const pivot=new THREE.Group();pivot.add(w);const root=new THREE.Group();root.add(pivot);const legs=[];
   if(LG){const lh=h*LG.k+h*.04;w.position.y+=h*LG.k;const fm=new THREE.MeshStandardMaterial({color:C(LG.c),roughness:.8}),pm=new THREE.MeshStandardMaterial({color:C(LG.p),roughness:.85});

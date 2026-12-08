@@ -1530,7 +1530,7 @@ function updRanch(dt){const pp=player.g.position;for(const a of ranchAnimals){co
   if(a.t<=0){a.t=R(2.5,7);if(rnd()<.55)a.tg.set(R(a.box[0]+1.5,a.box[1]-1.5),0,R(a.box[2]+1.5,a.box[3]-1.5));else a.tg.copy(a.g.position);a.mode=rnd()<.5?'graze':'idle';}
   const d=a.tg.clone().sub(a.g.position);d.y=0;const l=d.length();const mv=l>.25;if(mv){d.multiplyScalar(Math.min(1,dt*a.sp/l));a.g.position.add(d);a.g.rotation.y=lerpAng(a.g.rotation.y,Math.atan2(d.x,d.z),1-Math.exp(-dt*5));}
   a.g.position.y=H(a.g.position.x,a.g.position.z);playAct(a.model,mv?'walk':(a.kind==='chicken'?(a.mode==='graze'?'peck':'idle'):a.mode));}}
-const SEAT_Y=.36;
+const SEAT_Y=.67;
 function extraNPCs(){const W=(sp,x,z,rad,o={})=>addWanderer(sp,x,z,rad,1.2,o);
   W('bear',-113.5,147,0,{rot:Math.PI*.15,shirt:'#e5483f',ferris:1,exact:1,kind:'관람차 관리인'});
   W('cat',-27.6,-5.5,0,{rot:Math.PI/2,exact:1,shirt:'#ff9eb5',pair:1,nick:'나리'});W('rabbit',-25.4,-5.5,0,{rot:-Math.PI/2,exact:1,shirt:'#7ed6c9',pair:1,nick:'토토'});
@@ -1692,7 +1692,11 @@ function placeM(tpl,x,z,o={}){if(!tpl)return null;const g=tpl.clone(true);const 
   if(o.lit)g.traverse(n=>{if(n.isMesh&&n.material&&n.material.map&&!n.material._ng){n.material._ng=1;n.material.emissive=new THREE.Color(1,.82,.55);n.material.emissiveMap=n.material.map;n.material.emissiveIntensity=0;n.material.needsUpdate=true;nightEm.push([n.material,.12]);}});
   farObjs.push({o:g,x,z,far:o.far||340});return g;}
 /* ================= 로우폴리 동물 주민 & 동물 (각진 면, 파스텔) ================= */
-const LP_ROUND=true;const LPMAT=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:!LP_ROUND,roughness:.78,metalness:0});
+const LP_ROUND=true;
+const LPGRAD=(()=>{const c=document.createElement('canvas');c.width=4;c.height=1;const x=c.getContext('2d');['#8a8a8a','#c9c9c9','#f2f2f2','#ffffff'].forEach((col,i)=>{x.fillStyle=col;x.fillRect(i,0,1,1);});const t=new THREE.CanvasTexture(c);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;})();
+const LPMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0});
+const LPOUT=new THREE.MeshBasicMaterial({color:0x4a3428,side:THREE.BackSide});
+LPOUT.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*0.007;');};
 const LPDARK=new THREE.MeshStandardMaterial({color:0x0e0b0c,flatShading:!LP_ROUND,roughness:.22,metalness:0});
 const LPWHITE=new THREE.MeshBasicMaterial({color:0xffffff});
 const LPMOUTH=new THREE.MeshStandardMaterial({color:0xb4444f,flatShading:true,roughness:.7});
@@ -1714,7 +1718,7 @@ class LPB{constructor(){this.parts=[];}
   mesh(parent){if(!this.parts.length)return null;let n=0;this.parts.forEach(([g])=>n+=g.attributes.position.count);const pos=new Float32Array(n*3),col=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;
     for(const [g,c] of this.parts){const P=g.attributes.position;if(!g.attributes.normal)g.computeVertexNormals();const N=g.attributes.normal;for(let i=0;i<P.count;i++){pos[(o+i)*3]=P.getX(i);pos[(o+i)*3+1]=P.getY(i);pos[(o+i)*3+2]=P.getZ(i);nor[(o+i)*3]=N.getX(i);nor[(o+i)*3+1]=N.getY(i);nor[(o+i)*3+2]=N.getZ(i);col[(o+i)*3]=c.r;col[(o+i)*3+1]=c.g;col[(o+i)*3+2]=c.b;}o+=P.count;}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.normalizeNormals();
-    const m=new THREE.Mesh(geo,LPMAT);m.castShadow=true;m.receiveShadow=true;if(parent)parent.add(m);return m;}}
+    const m=new THREE.Mesh(geo,LPMAT);m.castShadow=true;m.receiveShadow=true;const ol=new THREE.Mesh(geo,LPOUT);ol.castShadow=false;ol.receiveShadow=false;m.add(ol);if(parent)parent.add(m);return m;}}
 function lpPivot(parent,x,y,z){const p=new THREE.Group();p.position.set(x,y,z);parent.add(p);return p;}
 /* 얼굴: 눈(뜬 눈/웃는 눈), 입(미소/벌린 입), 볼터치 */
 function lpFace(head,o){const f={};const ex=o.ex||.12,ey=o.ey||.04,ez=o.ez||.3,er=o.er||.055;

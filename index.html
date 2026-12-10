@@ -555,8 +555,18 @@ const OUTFITS=[{name:'늘어난 트레이닝복',color:'#8db7e0',bonus:0,price:0
 const STUDIO_PRICE=2500000;
 const newState=()=>({money:20000,hunger:80,energy:90,rep:0,gameMin:7*60,cam:'phone',cams:['phone'],lens:false,outfit:0,studio:false,remodel:false,profileSvc:false,photos:[],nextId:1,dup:{},offers:[],contest:{photoId:null,last:''},stats:{shots:0,sold:0,earned:0},px:60,pz:-46,wx:'clear',wxUntil:7*60+300,rainbowUntil:0,lastDay:1,studioToday:{v:0,inc:0},news:'',bag:[],bike:null});
 let S=newState();
-function save(){if(window.__svLoading)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요. 앨범에서 사진을 정리해 주세요.','bad');}}
-function loadSave(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+/* 저장: IndexedDB(큰 용량) + localStorage(예비) — 둘 중 최신 것을 불러옴 */
+const IDB={db:null,ready:null};
+function idbOpen(){if(IDB.ready)return IDB.ready;IDB.ready=new Promise(res=>{let done=0;const fin=v=>{if(!done){done=1;res(v);}};try{const r=indexedDB.open('shutter-town',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv');}catch(e){}};r.onsuccess=()=>{IDB.db=r.result;fin(IDB.db);};r.onerror=()=>fin(null);r.onblocked=()=>fin(null);setTimeout(()=>fin(IDB.db),4000);}catch(e){fin(null);}});return IDB.ready;}
+function idbGet(k){return idbOpen().then(db=>db?new Promise(res=>{try{const t=db.transaction('kv','readonly').objectStore('kv').get(k);t.onsuccess=()=>res(t.result==null?null:t.result);t.onerror=()=>res(null);}catch(e){res(null);}}):null);}
+function idbSet(k,v){return idbOpen().then(db=>db?new Promise(res=>{try{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false);}catch(e){res(false);}}):false);}
+function idbDel(k){return idbOpen().then(db=>db?new Promise(res=>{try{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false);}catch(e){res(false);}}):false);}
+const SAVEQ={busy:0,next:null,lsFail:0,warnT:0};
+function storePut(k,str){let ls=true;try{localStorage.setItem(k,str);}catch(e){ls=false;}return idbSet(k,str).then(ok=>ok||ls);}
+async function flushSave(){if(SAVEQ.busy)return;SAVEQ.busy=1;while(SAVEQ.next){const str=SAVEQ.next;SAVEQ.next=null;const ok=await idbSet(KEY,str);let ls=true;try{localStorage.setItem(KEY,str);}catch(e){ls=false;}if(!ok&&!ls&&performance.now()-SAVEQ.warnT>20000){SAVEQ.warnT=performance.now();toast('저장하지 못했어요. 브라우저 저장소를 확인해 주세요. (설정 → 세이브 내보내기로 백업 추천)','bad');}}SAVEQ.busy=0;}
+function save(){if(window.__svLoading)return;try{S._ts=Date.now();SAVEQ.next=JSON.stringify(S);}catch(e){return;}window.__bootSave=SAVEQ.next;flushSave();}
+function loadSave(){try{const t=window.__bootSave||localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+async function loadSaveAsync(){try{const b=await idbGet(BKEY);window.__bkSave=b||null;}catch(e){}let a=null,b=null;try{const t=localStorage.getItem(KEY);if(t)a=JSON.parse(t);}catch(e){}try{const t=await idbGet(KEY);if(t)b=JSON.parse(t);}catch(e){}const pick=(!a||(b&&(b._ts||0)>=(a._ts||0)))?b:a;try{if(pick)window.__bootSave=JSON.stringify(pick);}catch(e){}return pick;}
 
 /* ================= 렌더러 ================= */
 const canvas=$('#c');
@@ -1061,7 +1071,7 @@ function updateKeyHelp(){const el=$('#keys');if(!el)return;const k=a=>`<b>${keyL
 function settingsHTML(){return `<h3>조작키</h3><p class="muted">바꿀 항목을 누른 뒤 원하는 키를 누르세요. (Esc 취소)</p><div class="kb">${Object.keys(KB_DEF).map(a=>`<span>${KB_NAME[a]}</span><button data-kb="${a}" class="${capAct===a?'cap':''}">${capAct===a?'키를 누르세요…':keyLabel(KB[a])}</button>`).join('')}</div>
   <div class="btns"><button class="btn alt" data-kbreset="1">기본 조작으로</button></div><h3>배경음악</h3><div style="display:flex;align-items:center;gap:10px"><span>🔈</span><input type="range" min="0" max="100" step="5" value="${Math.round(BGM.vol*100)}" data-bgm="1" aria-label="배경음악 음량" style="flex:1"><b id="bgmV">${Math.round(BGM.vol*100)}</b></div><p class="muted">노래: Cozy Blocktime</p><h3>그래픽</h3><div class="qsel">${[['high','높음'],['mid','보통'],['low','낮음']].map(([k,v])=>`<button data-q="${k}" class="${QUAL===k?'on':''}">${v}</button>`).join('')}</div><p class="muted">높음: 빛 번짐·색 보정·풀 많이 · 보통: 색 보정·풀 적당히 · 낮음: 효과 끔 (느린 기기용)</p>`+saveIOHTML();}
 const SVIO={msg:'',pend:null,code:'',busy:0};const BKEY=KEY+'-backup';
-function svRaw(){try{if(window.__stGo)save();}catch(e){}try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function svRaw(){try{if(window.__stGo)save();}catch(e){}return window.__bootSave||(()=>{try{return localStorage.getItem(KEY);}catch(e){return null;}})();}
 function svInfo(o){return `${Math.floor((o.gameMin||0)/1440)+1}일차 · ${won(o.money||0)} · 사진 ${(o.photos||[]).length}장${o.studio?' · 사진관 보유':''}`;}
 async function svPack(raw){try{if(window.CompressionStream){const st=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(st).arrayBuffer());let b='';for(let i=0;i<buf.length;i+=32768)b+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return 'STZ1:'+btoa(b);}}catch(e){}return 'STJ1:'+btoa(unescape(encodeURIComponent(raw)));}
 async function svUnpack(t){return svUnlite(await svUnpack0(t));}
@@ -1070,7 +1080,7 @@ function svImgShrink(url,maxW,q){return new Promise(res=>{const im=new Image();i
 async function svLite(raw,maxW,q){const o=JSON.parse(raw);const tab=[],idx=new Map(),cache=new Map();const walk=async v=>{if(typeof v==='string'){if(v.startsWith('data:image/')&&v.length>3000){let s2=cache.get(v);if(s2==null){s2=maxW?await svImgShrink(v,maxW,q):v;cache.set(v,s2);}let i=idx.get(s2);if(i==null){i=tab.length;tab.push(s2);idx.set(s2,i);}return '@@IMG'+i;}return v;}if(Array.isArray(v)){const r=[];for(const x of v)r.push(await walk(x));return r;}if(v&&typeof v==='object'){const r={};for(const k in v)r[k]=await walk(v[k]);return r;}return v;};const body=await walk(o);return JSON.stringify({__st:2,imgs:tab,body});}
 function svUnlite(o){if(!o||o.__st!==2)return o;const T=o.imgs||[];const walk=v=>{if(typeof v==='string')return v.startsWith('@@IMG')?(T[+v.slice(5)]||''):v;if(Array.isArray(v))return v.map(walk);if(v&&typeof v==='object'){const r={};for(const k in v)r[k]=walk(v[k]);return r;}return v;};return walk(o.body);}
 function svValid(o){return o&&typeof o==='object'&&typeof o.gameMin==='number'&&typeof o.money==='number'&&Array.isArray(o.photos);}
-function saveIOHTML(){let bk=null;try{const b=localStorage.getItem(BKEY);if(b)bk=JSON.parse(b);}catch(e){}const cur=(()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}})();
+function saveIOHTML(){let bk=null;try{const b=window.__bkSave||localStorage.getItem(BKEY);if(b)bk=JSON.parse(b);}catch(e){}const cur=(()=>{try{const t=window.__bootSave||localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}})();
   return `<h3>💾 세이브 내보내기 · 불러오기</h3><p class="muted">세이브는 이 기기의 이 브라우저에만 저장돼요. 다른 기기에서 이어 하거나 백업하려면 내보내기를 써 주세요.${cur?`<br>지금 세이브: <b>${svInfo(cur)}</b>`:''}</p>
   <div class="btns" style="flex-wrap:wrap"><button class="btn" data-sv="file" ${cur||window.__stGo?'':'disabled'}>📁 파일로 저장</button><button class="btn" data-sv="copy" ${cur||window.__stGo?'':'disabled'}>📋 코드 복사</button><button class="btn alt" data-sv="hq">${SVIO.hq?'🖼️ 사진 원본 화질':'🪶 가볍게 (사진 축소)'}</button><button class="btn alt" data-sv="open">📂 파일 불러오기</button><button class="btn alt" data-sv="paste">📝 코드 붙여넣기</button></div>
   <input type="file" id="svFile" accept=".json,.txt,application/json,text/plain" hidden>
@@ -1088,10 +1098,10 @@ async function saveIOClick(t,rerender){const k=t.dataset.sv;if(!k)return false;c
     if(k==='paste'){SVIO.paste=1;SVIO.pend=null;done('');return true;}
     if(k==='check'){const v=(document.getElementById('svIn')||{}).value;try{const o=await svUnpack(v);if(!svValid(o))throw 0;SVIO.pend=o;SVIO.paste=0;done('');}catch(e){done('코드를 읽을 수 없어요. 처음부터 끝까지 빠짐없이 붙여넣었는지 확인해 주세요.',1);}return true;}
     if(k==='cancel'){SVIO.pend=null;done('');return true;}
-    if(k==='apply'||k==='restore'){let o=SVIO.pend;if(k==='restore'){try{o=JSON.parse(localStorage.getItem(BKEY));}catch(e){o=null;}if(!svValid(o)){done('백업을 읽을 수 없어요.',1);return true;}}
-      const cur=svRaw();if(cur){try{localStorage.setItem(BKEY,cur);}catch(e){try{localStorage.removeItem(BKEY);localStorage.setItem(BKEY,cur);}catch(e2){done('저장 공간이 부족해서 지금 세이브를 백업하지 못했어요. 먼저 「파일로 저장」으로 지금 세이브를 내보낸 뒤 다시 시도해 주세요.',1);return true;}}}
-      try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){done('저장 공간이 부족해서 불러오지 못했어요. 지금 세이브는 그대로예요.',1);return true;}
-      window.__svLoading=1;SVIO.pend=null;done('불러왔어요! 잠시 후 다시 시작해요…');setTimeout(()=>location.reload(),700);return true;}
+    if(k==='apply'||k==='restore'){let o=SVIO.pend;if(k==='restore'){try{o=JSON.parse(window.__bkSave||localStorage.getItem(BKEY));}catch(e){o=null;}if(!svValid(o)){done('백업을 읽을 수 없어요.',1);return true;}}
+      const cur=svRaw();if(cur){const okB=await storePut(BKEY,cur);if(!okB){done('저장 공간이 부족해서 지금 세이브를 백업하지 못했어요. 먼저 「파일로 저장」으로 지금 세이브를 내보낸 뒤 다시 시도해 주세요.',1);return true;}window.__bkSave=cur;}
+      o._ts=Date.now()+1000;const str=JSON.stringify(o);const okL=await storePut(KEY,str);if(!okL){done('저장 공간이 부족해서 불러오지 못했어요. 지금 세이브는 그대로예요.',1);return true;}window.__bootSave=str;
+      window.__svLoading=1;SAVEQ.next=null;SVIO.pend=null;done('불러왔어요! 잠시 후 다시 시작해요…');setTimeout(()=>location.reload(),700);return true;}
   }catch(e){done('문제가 생겼어요: '+e.message,1);}return true;}
 function applyQuality(){if(typeof GR!=='undefined'){GR.max=QUAL==='high'?(isTouch?1700:3400):QUAL==='mid'?1400:600;if(player&&GR.im)updGrass(player.g.position,true);}usePost=QUAL!=='low';if(typeof bloomPass!=='undefined'&&bloomPass)bloomPass.enabled=QUAL==='high';}
 function settingsClick(t,rerender){if(t.dataset.sv){saveIOClick(t,rerender);return true;}if(t.dataset.kb){capAct=t.dataset.kb;rerender();return true;}if(t.dataset.kbreset){KB=Object.assign({},KB_DEF);saveKB();rerender();return true;}if(t.dataset.q){QUAL=t.dataset.q;try{localStorage.setItem('shutter_q',QUAL);}catch(e){}applyQuality();rerender();return true;}return false;}
@@ -4206,7 +4216,7 @@ async function boot(){initBGM();
   occluders.forEach(m=>{if(!m.isMesh)return;m.updateWorldMatrix(true,false);const b=new THREE.Box3().setFromObject(m),c=b.getCenter(new V3()),z=b.getSize(new V3());camOcc.push({m,x:c.x,z:c.z,r:Math.max(z.x,z.z)/2});});
   buildSubjects();drawMiniBase();await initPost();resize();
   S.gameMin=17.6*60;updateEnv(0);requestAnimationFrame(loop);
-  const sv=loadSave();$('#boot').textContent='';$('#start').classList.remove('loading');$('#sNew').disabled=false;applyQuality();updateKeyHelp();
+  const sv=await loadSaveAsync();$('#boot').textContent='';$('#start').classList.remove('loading');$('#sNew').disabled=false;applyQuality();updateKeyHelp();
   const go=(st)=>{window.__stGo=1;S=Object.assign(newState(),st||{});if(!Array.isArray(S.bag))S.bag=[];if(!Array.isArray(S.cams))S.cams=['phone'];if(!S.cams.includes(S.cam))S.cams.push(S.cam);riding=false;if(bikeG)bikeG.visible=false;setTimeout(setBikeBtn,0);player.g.visible=true;player.g.position.set(S.px,0,S.pz);updTerrain(player.g.position,99);updGrass(player.g.position,true);camPos.set(S.px+5,8,S.pz+8);lastHalf=lastHour=-1;
     player.body.material=M(OUTFITS[S.outfit].color,.8);player.aL.material=player.aR.material=M(OUTFITS[S.outfit].color,.8);dressPlayer(OUTFITS[S.outfit].color);updateStudioFrames();
     $('#start').remove();document.body.classList.remove('title');started=true;paused=false;canvas.focus();sfx('coin');if(!st){S.news=['어서 와요, 셔터 타운에! 가진 건 낡은 폰카와 ₩20,000뿐.','배가 고프면 편의점, 밤에는 고시원에서 자요. 미니맵의 빨간 점이 갈 수 있는 곳이에요.','머리 위에 느낌표가 뜬 주민에게 말을 걸면 사진 부탁을 들어줄 수 있어요.',...dailyNews()];openPanel('news');}save();};
@@ -4216,7 +4226,7 @@ async function boot(){initBGM();
     else if(kind==='start')b.innerHTML=`<h2>게임 시작</h2><p class="muted">저장된 이야기가 있어요.</p><div class="btns" style="flex-direction:column;align-items:stretch"><button class="btn hot" id="sCont">이어하기 · ${Math.floor(sv.gameMin/1440)+1}일차 ${won(sv.money)}</button><button class="btn alt" id="sNew2">처음부터 새로 시작</button></div>`;
     const hk=$('#hk');if(hk)hk.innerHTML=isTouch?'왼쪽 조이스틱으로 이동, 화면을 끌어 시점 회전, 오른쪽 버튼으로 카메라·촬영·대화.':$('#keys').innerHTML;};
   $('#tmX').onclick=()=>{capAct=null;$('#tModal').hidden=true;};
-  $('#tmB').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(settingsClick(t,()=>titleModal('set')))return;if(t.id==='tmOk'){$('#tModal').hidden=true;}else if(t.id==='sCont')go(sv);else if(t.id==='sNew2'){try{localStorage.removeItem(KEY);}catch(e){}go(null);}});
+  $('#tmB').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(settingsClick(t,()=>titleModal('set')))return;if(t.id==='tmOk'){$('#tModal').hidden=true;}else if(t.id==='sCont')go(sv);else if(t.id==='sNew2'){try{localStorage.removeItem(KEY);}catch(e){}window.__bootSave=null;idbDel(KEY);go(null);}});
   $('#tHelp').onclick=()=>titleModal('help');$('#tSet').onclick=()=>titleModal('set');
   $('#sNew').onclick=()=>{if(sv)titleModal('start');else go(null);};
   claude_ai();
